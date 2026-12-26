@@ -25,5 +25,9 @@ For repeated deliveries across runs, store the source, event ID and normalized r
 
 [Reproduce the tests](https://github.com/ToolStackNotes/.github/tree/main/exercise) with Node.js. The tests call the sample code locally. They do not start n8n or contact a CRM.
 
+## What if the delivery runs twice?
+
+[Try the Python inbox example](https://github.com/ToolStackNotes/.github/tree/main/receiver). Eight copies of the same event arrive at once. Exactly one creates a job. Another test ends a process after the commit, then sends the same request again. Compare the two receipts in a temporary SQLite database.
+
 We used AI assistance to prepare this exercise and verified the counts locally.
 
