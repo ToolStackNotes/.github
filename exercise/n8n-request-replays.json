@@ -1,0 +1,70 @@
+{
+  "name": "Review sample retries before selecting a queue",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "98ae4c80-9018-4a83-9739-256dd7c82a1d",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const records = [\n  { event_id: \"demo-201\", topic: \"Quote\" },\n  { event_id: \"demo-201\", topic: \"  quote \" },\n  { event_id: \"demo-202\", topic: \"support\" },\n  { event_id: \"demo-203\", topic: \"quote\" },\n  { event_id: \"demo-203\", topic: \"support\" },\n  { topic: \"quote\" },\n  { event_id: \"demo-204\", topic: \"unknown\" },\n];\nreturn records.map(json => ({ json }));"
+      },
+      "id": "4dd0fda4-dda4-4e4d-861a-1bad89830d7f",
+      "name": "Create sample requests",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const queues = new Map([[\"quote\", \"sales\"], [\"support\", \"support\"]]);\nconst items = $input.all().map(({ json }) => ({\n  eventId: typeof json.event_id === \"string\" && /^demo-[0-9]{3}$/.test(json.event_id) ? json.event_id : null,\n  topic: typeof json.topic === \"string\" ? json.topic.trim().toLowerCase() : \"\",\n}));\nconst topicsById = new Map();\nfor (const { eventId, topic } of items) {\n  if (eventId === null) continue;\n  const topics = topicsById.get(eventId) ?? new Set();\n  topics.add(topic);\n  topicsById.set(eventId, topics);\n}\nconst readyIds = new Set();\nreturn items.map(({ eventId, topic }, index) => {\n  let status = \"manual_review\";\n  let reason = \"unsupported_topic\";\n  let queue = null;\n  if (eventId === null) {\n    reason = \"invalid_event_id\";\n  } else if (topicsById.get(eventId).size > 1) {\n    reason = \"conflicting_topics\";\n  } else if (readyIds.has(eventId)) {\n    status = \"duplicate\";\n    reason = \"identical_retry\";\n  } else if (queues.has(topic)) {\n    readyIds.add(eventId);\n    status = \"ready\";\n    reason = null;\n    queue = queues.get(topic);\n  }\n  return { json: { event_id: eventId, status, reason, queue }, pairedItem: { item: index } };\n});"
+      },
+      "id": "38ba4e54-bddf-4c25-901a-6944d0e96370",
+      "name": "Review requests",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Create sample requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create sample requests": {
+      "main": [
+        [
+          {
+            "node": "Review requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
