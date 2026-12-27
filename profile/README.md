@@ -2,6 +2,10 @@
 
 We build small tests for teams choosing automation and AI tools. Each one starts with a decision you can check against sample data.
 
+## What does one accepted AI answer cost?
+
+A lower API bill can cost more after editing. [Try the offline calculator](https://github.com/ToolStackNotes/.github/tree/main/accepted-answer-cost) with two fictional batches of 100 answers. Change the hourly review rate and see why the cheaper batch switches between $10.47 and $10.48 per hour.
+
 ## Can a retry send a customer to two queues?
 
 Try [seven fictional form submissions](https://toolstacknotes.com/guides/n8n-request-replays/?utm_source=github&utm_medium=organic&utm_campaign=replay_lab&utm_content=org_readme). The n8n example runs manually. It uses no credentials, sends no messages and makes no network requests.
